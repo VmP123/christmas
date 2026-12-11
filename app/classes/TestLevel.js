@@ -22,15 +22,13 @@ export default class TestLevel extends Level {
 				return;
 			}
 
-			// Lisää TMX manuaalisesti PIXI.loader.resources:iin
-			if (!PIXI.loader.resources[this.tiledFile]) {
-				PIXI.loader.resources[this.tiledFile] = {
-					name: this.tiledFile,
-					data: tmxData,
-					url: this.tiledFile,
-					type: PIXI.loaders.Resource.TYPE.TEXT
-				};
-			}
+			// Päivitä TMX aina localStorage:sta (tukee uudelleenlatausta)
+			PIXI.loader.resources[this.tiledFile] = {
+				name: this.tiledFile,
+				data: tmxData,
+				url: this.tiledFile,
+				type: PIXI.loaders.Resource.TYPE.TEXT
+			};
 
 			// Lataa tileset-kuvat normaalisti
 			this.loadTilesetImages(resolve, true);

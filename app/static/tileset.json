@@ -1,0 +1,51 @@
+{
+  "image": "Joulu_tileset.png",
+  "tileWidth": 8,
+  "tileHeight": 8,
+  "columns": 8,
+  "rows": 4,
+  "layers": {
+    "Ground": {
+      "label": "Maasto",
+      "color": "#c48a2b",
+      "defaultTile": 8
+    },
+    "Background": {
+      "label": "Tausta",
+      "color": "#4caf50",
+      "defaultTile": 1
+    },
+    "Sky": {
+      "label": "Taivas",
+      "color": "#3b82f6",
+      "defaultTile": 27
+    }
+  },
+  "groups": [
+    {
+      "category": "Puu",
+      "layer": "Background",
+      "tiles": [1, 2, 3, 4, 5, 19, 20, 21, 22, 23, 24, 25, 26]
+    },
+    {
+      "category": "Koriste",
+      "layer": "Background",
+      "tiles": [6, 7]
+    },
+    {
+      "category": "Maasto",
+      "layer": "Ground",
+      "tiles": [8, 9, 10, 11, 12, 13]
+    },
+    {
+      "category": "Pilvi",
+      "layer": "Background",
+      "tiles": [14, 15, 16, 17, 18]
+    },
+    {
+      "category": "Taivas",
+      "layer": "Sky",
+      "tiles": [27]
+    }
+  ]
+}

@@ -5,75 +5,286 @@
   <title>Christmas – Kenttäeditori</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #1a1a2e; color: #eee; font-family: monospace; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body {
+      background: #141424;
+      color: #eee;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
 
     header {
-      background: #16213e; padding: 6px 12px; display: flex; align-items: center;
-      gap: 8px; border-bottom: 2px solid #e94560; flex-shrink: 0; flex-wrap: wrap;
+      background: #16213e;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 2px solid #e94560;
+      flex-shrink: 0;
+      flex-wrap: wrap;
     }
-    header h1 { font-size: 14px; color: #e94560; margin-right: 8px; }
-    button {
-      background: #0f3460; color: #eee; border: 1px solid #e94560;
-      padding: 4px 10px; cursor: pointer; font-family: monospace; font-size: 12px;
-    }
-    button:hover { background: #e94560; }
-    button.active { background: #e94560; }
-    select, input[type=text] {
-      background: #0f3460; color: #eee; border: 1px solid #555;
-      padding: 4px 8px; font-family: monospace; font-size: 12px;
-    }
-    input[type=number] {
-      background: #0f3460; color: #eee; border: 1px solid #555;
-      padding: 3px 6px; width: 52px; font-family: monospace; font-size: 12px;
-    }
-    label { font-size: 12px; color: #aaa; }
+    header h1 { font-size: 14px; color: #e94560; margin-right: 4px; }
+    .hdr-sep { width: 1px; height: 20px; background: #2c3a5e; margin: 0 2px; }
+    .dirty-dot { color: #ffd080; font-weight: bold; margin-left: 2px; display: none; }
+    .dirty-dot.visible { display: inline; }
 
-    .workspace { display: flex; flex: 1; overflow: hidden; }
+    button {
+      background: #0f3460;
+      color: #eee;
+      border: 1px solid #3c5480;
+      border-radius: 3px;
+      padding: 4px 9px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      transition: background 0.1s, border-color 0.1s;
+    }
+    button:hover:not(:disabled) { background: #1d4e89; border-color: #e94560; }
+    button.active { background: #e94560; border-color: #ff6b81; color: #fff; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.primary { background: #1b7a2e; border-color: #2ecc71; }
+    button.primary:hover:not(:disabled) { background: #249c3c; border-color: #58d68d; }
+    button.accent { border-color: #e94560; }
+
+    select, input[type=text], input[type=number] {
+      background: #0f3460;
+      color: #eee;
+      border: 1px solid #3c5480;
+      border-radius: 3px;
+      padding: 4px 7px;
+      font-family: inherit;
+      font-size: 12px;
+    }
+    select:focus, input:focus { outline: none; border-color: #e94560; }
+    input[type=number] { width: 58px; padding: 3px 6px; }
+    label { font-size: 12px; color: #aaa; display: inline-flex; align-items: center; gap: 4px; }
+
+    .workspace { display: flex; flex: 1; overflow: hidden; position: relative; }
 
     /* Left sidebar */
     .sidebar {
-      background: #16213e; width: 190px; flex-shrink: 0;
-      display: flex; flex-direction: column; padding: 8px; gap: 6px;
-      overflow-y: auto; border-right: 1px solid #0f3460;
+      background: #16213e;
+      width: 215px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      gap: 8px;
+      overflow-y: auto;
+      border-right: 1px solid #0f3460;
     }
-    .section { border-bottom: 1px solid #2a2a4e; padding-bottom: 8px; }
-    .section h3 { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
-    .btn-group { display: flex; flex-wrap: wrap; gap: 3px; }
-    .layer-row { display: flex; align-items: center; gap: 3px; margin-bottom: 2px; }
-    .layer-btn { flex: 1; text-align: left; font-size: 11px; padding: 3px 8px; }
-    .eye-btn { background: #0f3460; color: #eee; border: 1px solid #444; padding: 3px 6px; cursor: pointer; font-size: 12px; flex-shrink: 0; line-height: 1; }
-    .eye-btn:hover { border-color: #e94560; }
-    .eye-btn.hidden { opacity: 0.35; }
+    .section { border-bottom: 1px solid #263154; padding-bottom: 8px; }
+    .section:last-of-type { border-bottom: none; }
+    .section h3 {
+      font-size: 10px;
+      color: #8b9bb4;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .btn-grid button { font-size: 11px; padding: 5px 6px; text-align: left; display: flex; justify-content: space-between; }
+    .kbd { font-size: 10px; opacity: 0.65; }
+
+    .layer-row { display: flex; align-items: center; gap: 4px; margin-bottom: 3px; }
+    .layer-btn { flex: 1; text-align: left; font-size: 11px; padding: 4px 8px; display: flex; justify-content: space-between; }
+    .eye-btn {
+      background: #0f3460;
+      color: #eee;
+      border: 1px solid #3c5480;
+      padding: 4px 6px;
+      cursor: pointer;
+      font-size: 11px;
+      width: 28px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .eye-btn.hidden { opacity: 0.35; background: #141424; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #ccc;
+      margin-top: 5px;
+      cursor: pointer;
+    }
+    .toggle-row input { cursor: pointer; accent-color: #e94560; }
+
     .obj-section { display: none; }
     .obj-section.visible { display: block; }
-    #objectList { font-size: 10px; color: #aaa; display: flex; flex-direction: column; gap: 1px; max-height: 140px; overflow-y: auto; }
-    #objectList .obj-item {
-      padding: 2px 4px; cursor: pointer; border: 1px solid transparent;
-      display: flex; justify-content: space-between; align-items: center;
+    .obj-type-btn {
+      width: 100%;
+      text-align: left;
+      font-size: 11px;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    #objectList .obj-item:hover { background: #0f3460; border-color: #e94560; }
-    #objectList .obj-item.selected { background: #0f3460; border-color: #e94560; color: #fff; }
-    #objectList .obj-item .del { color: #e94560; font-size: 10px; }
-    .coord-info { font-size: 10px; color: #666; margin-top: auto; }
 
-    /* Map */
-    .map-area { flex: 1; overflow: auto; padding: 12px; }
-    #mapCanvas { cursor: crosshair; image-rendering: pixelated; border: 2px solid #0f3460; display: block; }
+    #objectList {
+      font-size: 11px;
+      color: #bbb;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+    #objectList .obj-item {
+      padding: 3px 5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #objectList .obj-item:hover { background: #0f3460; border-color: #3c5480; }
+    #objectList .obj-item.selected { background: #0f3460; border-color: #e94560; color: #fff; }
+    #objectList .obj-item .del {
+      color: #e94560;
+      font-weight: bold;
+      padding: 0 4px;
+      border-radius: 2px;
+    }
+    #objectList .obj-item .del:hover { background: #e94560; color: #fff; }
+
+    .validation-box {
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 3px;
+      background: #10253a;
+      border: 1px solid #26486e;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .val-ok { color: #58d68d; }
+    .val-warn { color: #f5b041; }
+    .val-err { color: #ff6b81; }
+
+    .coord-info { font-size: 11px; color: #8b9bb4; margin-top: auto; padding-top: 6px; border-top: 1px solid #263154; }
+
+    /* Map area */
+    .map-area {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      background: radial-gradient(circle at center, #1b1b32 0%, #111120 100%);
+    }
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #16213e;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid #263154;
+      font-size: 11px;
+      color: #aaa;
+    }
+    .map-toolbar button { padding: 2px 7px; font-size: 11px; }
+    #mapCanvas {
+      cursor: crosshair;
+      image-rendering: pixelated;
+      border: 2px solid #2c3a5e;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+      display: block;
+      flex-shrink: 0;
+    }
 
     /* Palette */
     .palette-area {
-      background: #16213e; width: 336px; flex-shrink: 0; padding: 8px;
-      overflow-x: hidden; overflow-y: auto; border-left: 1px solid #0f3460;
+      background: #16213e;
+      width: 344px;
+      flex-shrink: 0;
+      padding: 8px 10px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      border-left: 1px solid #0f3460;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .palette-area h3 { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
-    #paletteCanvas { image-rendering: pixelated; cursor: pointer; border: 1px solid #2a2a4e; display: block; }
-    #tileEmptyBtn { width: 100%; margin-top: 4px; font-size: 11px; }
-    .selected-info { margin-top: 6px; font-size: 10px; color: #888; }
+    .palette-area h3 {
+      font-size: 10px;
+      color: #8b9bb4;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    #paletteCanvas {
+      image-rendering: pixelated;
+      cursor: pointer;
+      border: 1px solid #2c3a5e;
+      display: block;
+    }
+    .palette-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #101930;
+      padding: 6px 8px;
+      border-radius: 3px;
+      border: 1px solid #263154;
+    }
+    #selectedPreview {
+      image-rendering: pixelated;
+      border: 1px solid #3c5480;
+      background: #1a1a2e;
+      flex-shrink: 0;
+    }
+    .selected-info { font-size: 11px; color: #ccc; line-height: 1.4; }
+    .palette-help {
+      margin-top: auto;
+      font-size: 10px;
+      color: #7c8aa5;
+      line-height: 1.55;
+      border-top: 1px solid #263154;
+      padding-top: 8px;
+    }
+    .palette-help strong { color: #b5c3dc; }
 
     #statusBar {
-      background: #16213e; padding: 3px 12px; font-size: 10px; color: #666;
-      border-top: 1px solid #0f3460; flex-shrink: 0;
+      background: #16213e;
+      padding: 4px 12px;
+      font-size: 11px;
+      color: #9aa8c2;
+      border-top: 1px solid #0f3460;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
     }
+
+    /* Drag & drop overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 52, 96, 0.85);
+      border: 3px dashed #e94560;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+      z-index: 100;
+      pointer-events: none;
+    }
+    .drop-overlay.visible { display: flex; }
 
     /* Object type indicators */
     .obj-indicator {
@@ -85,25 +296,38 @@
       line-height: 16px;
       font-size: 10px;
       font-weight: bold;
-      margin-right: 4px;
-      vertical-align: middle;
+      flex-shrink: 0;
     }
-    .obj-indicator.start { background: rgba(0,200,80,0.85); color: #fff; }
-    .obj-indicator.enemy { background: rgba(220,50,50,0.85); color: #fff; }
-    .obj-indicator.collectible { background: rgba(255,200,0,0.85); color: #000; }
+    .obj-indicator.start { background: rgba(0,200,80,0.9); color: #fff; }
+    .obj-indicator.enemy { background: rgba(220,50,50,0.9); color: #fff; }
+    .obj-indicator.collectible { background: rgba(255,200,0,0.95); color: #111; }
   </style>
 </head>
 <body>
+<div class="drop-overlay" id="dropOverlay">Pudota .tmx-tiedosto ladataksesi kentän</div>
+
 <header>
-  <h1>Kenttäeditori</h1>
-  <select id="levelSelect"><option value="">-- Uusi kenttä --</option></select>
-  <button id="loadServerBtn">Lataa</button>
-  <button id="openFileBtn">Avaa TMX…</button>
-  <button id="newBtn">Uusi</button>
-  <button id="exportBtn">Vie TMX</button>
-  <button id="testBtn" style="background:#0a8a0a;border-color:#0f0;">Testaa kenttä</button>
-  <label>Nimi: <input type="text" id="levelName" value="new_level" style="width:90px"/></label>
-  <a href="index.html" style="color:#888;font-size:12px;margin-left:8px;text-decoration:none;">← Peli</a>
+  <h1>Kenttäeditori<span id="dirtyDot" class="dirty-dot" title="Tallentamattomia muutoksia">*</span></h1>
+
+  <select id="levelSelect" title="Valitse kenttä palvelimelta">
+    <option value="">-- Palvelimen kentät --</option>
+  </select>
+  <button id="loadServerBtn" title="Lataa valittu kenttä">Lataa</button>
+  <button id="openFileBtn" title="Avaa paikallinen .tmx-tiedosto">Avaa TMX…</button>
+  <button id="newBtn" title="Luo tyhjä kenttä">Uusi</button>
+
+  <div class="hdr-sep"></div>
+
+  <button id="undoBtn" title="Kumoa (Ctrl+Z)" disabled>↶ Kumoa</button>
+  <button id="redoBtn" title="Tee uudelleen (Ctrl+Y)" disabled>↷ Uudelleen</button>
+
+  <div class="hdr-sep"></div>
+
+  <label>Nimi: <input type="text" id="levelName" value="new_level" style="width:96px"/></label>
+  <button id="exportBtn" class="accent" title="Tallenna .tmx-tiedostona (Ctrl+S)">Vie TMX</button>
+  <button id="testBtn" class="primary" title="Testaa kenttä pelissä (Ctrl+Enter)">▶ Testaa kenttä</button>
+
+  <a href="index.html" style="color:#8b9bb4;font-size:12px;margin-left:auto;text-decoration:none;">← Peli</a>
 </header>
 
 <div class="workspace">
@@ -111,56 +335,74 @@
   <div class="sidebar">
     <div class="section">
       <h3>Työkalu</h3>
-      <div class="btn-group">
-        <button class="active" data-tool="paint">Maalaa</button>
-        <button data-tool="erase">Pyyhi</button>
-        <button data-tool="fill">Täytä</button>
-        <button data-tool="object">Objekti</button>
+      <div class="btn-grid">
+        <button class="active" data-tool="paint"><span>Maalaa</span><span class="kbd">P</span></button>
+        <button data-tool="erase"><span>Pyyhi</span><span class="kbd">E</span></button>
+        <button data-tool="fill"><span>Täytä</span><span class="kbd">F</span></button>
+        <button data-tool="eyedropper"><span>Pipetti</span><span class="kbd">I</span></button>
+        <button data-tool="object" style="grid-column: span 2;"><span>Objekti (sijoita/siirrä)</span><span class="kbd">O</span></button>
       </div>
     </div>
 
     <div class="section">
-      <h3>Taso</h3>
+      <h3>Tasot</h3>
       <div class="layer-row">
-        <button class="layer-btn active" data-layer="Sky">Taivas (Sky)</button>
-        <button class="eye-btn" data-eye="Sky" title="Näytä/piilota">○</button>
+        <button class="layer-btn active" data-layer="Ground"><span>Maasto (Ground)</span><span class="kbd">3</span></button>
+        <button class="eye-btn" data-eye="Ground" title="Näytä/piilota Maasto">👁</button>
       </div>
       <div class="layer-row">
-        <button class="layer-btn" data-layer="Background">Tausta (BG)</button>
-        <button class="eye-btn" data-eye="Background" title="Näytä/piilota">○</button>
+        <button class="layer-btn" data-layer="Background"><span>Tausta (BG)</span><span class="kbd">2</span></button>
+        <button class="eye-btn" data-eye="Background" title="Näytä/piilota Tausta">👁</button>
       </div>
       <div class="layer-row">
-        <button class="layer-btn" data-layer="Ground">Maasto (Ground)</button>
-        <button class="eye-btn" data-eye="Ground" title="Näytä/piilota">○</button>
+        <button class="layer-btn" data-layer="Sky"><span>Taivas (Sky)</span><span class="kbd">1</span></button>
+        <button class="eye-btn" data-eye="Sky" title="Näytä/piilota Taivas">👁</button>
       </div>
       <div class="layer-row">
-        <button class="layer-btn" data-layer="Objects" style="color:#ffd080">Objektit</button>
-        <button class="eye-btn" data-eye="Objects" title="Näytä/piilota">○</button>
+        <button class="layer-btn" data-layer="Objects" style="color:#ffd080"><span>Objektit</span><span class="kbd">4</span></button>
+        <button class="eye-btn" data-eye="Objects" title="Näytä/piilota Objektit">👁</button>
       </div>
+      <label class="toggle-row" title="Himmennä muut tasot aktiivisen tason hahmottamiseksi">
+        <input type="checkbox" id="dimLayersChk"/> Himmennä muut tasot
+      </label>
+      <label class="toggle-row" title="Näytä tai piilota ruudukko (G)">
+        <input type="checkbox" id="showGridChk" checked/> Ruudukko (G)
+      </label>
     </div>
 
     <div class="section obj-section" id="objSection">
       <h3>Objektityyppi</h3>
-      <div class="btn-group" style="flex-direction:column;gap:2px">
-        <button class="active" data-obj="start" style="width:100%;text-align:left;font-size:11px"><span class="obj-indicator start">S</span>Aloitus (Start)</button>
-        <button data-obj="enemy" style="width:100%;text-align:left;font-size:11px"><span class="obj-indicator enemy">E</span>Vihollinen</button>
-        <button data-obj="collectible" style="width:100%;text-align:left;font-size:11px"><span class="obj-indicator collectible">C</span>Kerättävä</button>
-      </div>
+      <button class="obj-type-btn active" data-obj="start"><span class="obj-indicator start">S</span>Aloitus (Start)</button>
+      <button class="obj-type-btn" data-obj="enemy"><span class="obj-indicator enemy">E</span>Vihollinen</button>
+      <button class="obj-type-btn" data-obj="collectible"><span class="obj-indicator collectible">C</span>Kerättävä</button>
       <div style="margin-top:6px">
-        <label>Vihollisen säde:<br/><input type="number" id="enemyRadius" value="20" min="4" max="200"/> px</label>
+        <label>Vihollisen säde: <input type="number" id="enemyRadius" value="20" min="4" max="200"/> px</label>
       </div>
     </div>
 
     <div class="section">
-      <h3>Objektit</h3>
+      <h3>Objektit <span id="objCount" style="color:#aaa">0</span></h3>
       <div id="objectList"><span style="color:#666">Ei objekteja</span></div>
+    </div>
+
+    <div class="section">
+      <h3>Kentän tarkistus</h3>
+      <div class="validation-box" id="validationBox"></div>
     </div>
 
     <div class="coord-info" id="coordInfo">Tile: –</div>
   </div>
 
   <!-- Map canvas -->
-  <div class="map-area">
+  <div class="map-area" id="mapArea">
+    <div class="map-toolbar">
+      <span>Zoom:</span>
+      <button id="zoomOutBtn" title="Loitonna (-)">−</button>
+      <span id="zoomLabel" style="min-width:34px;text-align:center;color:#eee;">5×</span>
+      <button id="zoomInBtn" title="Lähennä (+)">+</button>
+      <div class="hdr-sep"></div>
+      <span id="activeLayerBadge">Aktiivinen taso: <strong style="color:#fff">Ground</strong></span>
+    </div>
     <canvas id="mapCanvas"></canvas>
   </div>
 
@@ -168,12 +410,27 @@
   <div class="palette-area">
     <h3>Tileset</h3>
     <canvas id="paletteCanvas"></canvas>
-    <button id="tileEmptyBtn">Tyhjä tile (0)</button>
-    <div class="selected-info" id="selectedInfo">Valittu: tile 27</div>
+    <div class="palette-preview-row">
+      <canvas id="selectedPreview" width="40" height="40"></canvas>
+      <div class="selected-info" id="selectedInfo">Valittu: tile 1</div>
+    </div>
+    <button id="tileEmptyBtn">Tyhjä tile (0) / Pyyhi</button>
+    <div class="palette-help">
+      <div><strong>Vasen klikkaus:</strong> Maalaa / sijoita / raahaa</div>
+      <div><strong>Oikea klikkaus:</strong> Pyyhi tile / poista objekti</div>
+      <div><strong>Alt + klikkaus:</strong> Pipetti (poimi tile kartalta)</div>
+      <div><strong>Ctrl+Z / Ctrl+Y:</strong> Kumoa / Tee uudelleen</div>
+      <div><strong>Ctrl + rulla:</strong> Zoomaa karttaa</div>
+      <div><strong>Del / Esc:</strong> Poista valittu objekti / poista valinta</div>
+      <div><strong>Vinkki:</strong> Voit pudottaa .tmx-tiedoston suoraan ikkunaan.</div>
+    </div>
   </div>
 </div>
 
-<div id="statusBar">Valmis</div>
+<div id="statusBar">
+  <span id="statusMsg">Valmis</span>
+  <span id="autosaveInfo" style="color:#6d7f9e;"></span>
+</div>
 
 <input type="file" id="fileInput" accept=".tmx" style="display:none"/>
 
@@ -183,66 +440,295 @@ const TILE_W = 8, TILE_H = 8;
 const MAP_W = 16, MAP_H = 16;
 const TILESET_COLS = 8, TILESET_ROWS = 4;
 const TILE_COUNT = TILESET_COLS * TILESET_ROWS; // 32
-const EDITOR_SCALE = 40;  // px per tile in map view (5x, matches game scale)
-const PAL_SCALE = 40;     // px per tile in palette (5x, matches game scale)
+const PAL_SCALE = 40;
+const MIN_ZOOM = 2, MAX_ZOOM = 7;
 
 const LAYERS = ['Sky', 'Background', 'Ground'];
-const SKY_TILE = 27;      // default tile for Sky layer
+let SKY_TILE = 27;
+const AUTOSAVE_KEY = 'editor_autosave_state';
+const MAX_HISTORY = 80;
+
+// Loaded from tileset.json at startup
+let tilesetImageSrc = 'Joulu_tileset.png';
+let LAYER_TILES = { Ground: [], Background: [], Sky: [] };
+let LAYER_COLORS = { Ground: '#c48a2b', Background: '#4caf50', Sky: '#3b82f6' };
+let TILE_CATEGORIES = {}; // { [tileId]: categoryName }
+
+function applyTilesetConfig(cfg) {
+  if (cfg.image) tilesetImageSrc = cfg.image;
+
+  LAYER_TILES = { Ground: [], Background: [], Sky: [] };
+  TILE_CATEGORIES = {};
+
+  if (cfg.layers) {
+    Object.entries(cfg.layers).forEach(([layer, meta]) => {
+      if (meta.color) LAYER_COLORS[layer] = meta.color;
+      if (meta.defaultTile != null) lastTileByLayer[layer] = meta.defaultTile;
+    });
+    if (cfg.layers.Sky && cfg.layers.Sky.defaultTile != null) {
+      SKY_TILE = cfg.layers.Sky.defaultTile;
+    }
+  }
+
+  if (Array.isArray(cfg.groups)) {
+    cfg.groups.forEach(group => {
+      if (!LAYER_TILES[group.layer]) LAYER_TILES[group.layer] = [];
+      (group.tiles || []).forEach(id => {
+        if (!LAYER_TILES[group.layer].includes(id)) {
+          LAYER_TILES[group.layer].push(id);
+        }
+        TILE_CATEGORIES[id] = group.category || group.layer;
+      });
+    });
+  }
+
+  LAYERS.forEach(l => {
+    if (!lastTileByLayer[l] && LAYER_TILES[l].length > 0) {
+      lastTileByLayer[l] = LAYER_TILES[l][0];
+    }
+  });
+  selectedTile = lastTileByLayer[currentLayer] || 0;
+}
+
+async function loadTilesetConfig() {
+  try {
+    const resp = await fetch('tileset.json');
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const cfg = await resp.json();
+    applyTilesetConfig(cfg);
+  } catch (err) {
+    setStatus(`Virhe: tileset.json lataus epäonnistui (${err.message})`);
+  }
+}
+
+function isTileAllowedOnLayer(tileId, layer) {
+  if (tileId === 0) return LAYERS.includes(layer);
+  return !!(LAYER_TILES[layer] && LAYER_TILES[layer].includes(tileId));
+}
+
+function getLayerForTile(tileId) {
+  for (const layer of LAYERS) {
+    if (LAYER_TILES[layer].includes(tileId)) return layer;
+  }
+  return null;
+}
+
+function getTileCategoryLabel(tileId) {
+  if (tileId === 0) return 'Tyhjä';
+  return TILE_CATEGORIES[tileId] || 'Käyttämätön';
+}
 
 // ─── State ───────────────────────────────────────────────────────────────────
+let editorScale = 40; // 5x default (8px * 5)
 let tilesetImg = null;
-let mapData = {};          // { layerName: Int32Array(256) }
-let objects = [];          // { id, type, x, y, radius? }  – TMX pixel coords
+let spriteImgs = { start: null, enemy: null, collectible: null };
+let mapData = {};
+let objects = [];
 let nextObjId = 1;
-let currentLayer = 'Sky';
+
+let currentLayer = 'Ground';
+let lastTileLayer = 'Ground';
 let currentTool = 'paint';
+let lastTileTool = 'paint';
 let currentObjType = 'start';
-let selectedTile = SKY_TILE;  // 1-based (0 = empty)
+let lastTileByLayer = { Ground: 8, Background: 1, Sky: 27 };
+let selectedTile = lastTileByLayer.Ground;
+
 let isPainting = false;
 let paintValue = null;
+let strokeChanged = false;
 let draggingObj = null;
+let dragChanged = false;
 let selectedObj = null;
+let hoverPos = null; // { col, row, px, py }
+
 let layerVisible = { Sky: true, Background: true, Ground: true, Objects: true };
+let dimOtherLayers = false;
+let showGrid = true;
+let isDirty = false;
+
+let history = [];
+let historyIndex = -1;
 
 // ─── DOM refs ─────────────────────────────────────────────────────────────────
-const mapCanvas    = document.getElementById('mapCanvas');
-const mapCtx       = mapCanvas.getContext('2d');
-const palCanvas    = document.getElementById('paletteCanvas');
-const palCtx       = palCanvas.getContext('2d');
-const statusEl     = document.getElementById('statusBar');
-const coordEl      = document.getElementById('coordInfo');
-const selectedInfo = document.getElementById('selectedInfo');
-const objectListEl = document.getElementById('objectList');
-const objSection   = document.getElementById('objSection');
-const fileInput    = document.getElementById('fileInput');
+const mapCanvas        = document.getElementById('mapCanvas');
+const mapCtx           = mapCanvas.getContext('2d');
+const palCanvas        = document.getElementById('paletteCanvas');
+const palCtx           = palCanvas.getContext('2d');
+const previewCanvas    = document.getElementById('selectedPreview');
+const previewCtx       = previewCanvas.getContext('2d');
+const statusMsgEl      = document.getElementById('statusMsg');
+const autosaveInfoEl   = document.getElementById('autosaveInfo');
+const coordEl          = document.getElementById('coordInfo');
+const selectedInfo     = document.getElementById('selectedInfo');
+const objectListEl     = document.getElementById('objectList');
+const objCountEl       = document.getElementById('objCount');
+const objSection       = document.getElementById('objSection');
+const validationBox    = document.getElementById('validationBox');
+const fileInput        = document.getElementById('fileInput');
+const dirtyDot         = document.getElementById('dirtyDot');
+const undoBtn          = document.getElementById('undoBtn');
+const redoBtn          = document.getElementById('redoBtn');
+const zoomLabel        = document.getElementById('zoomLabel');
+const activeLayerBadge = document.getElementById('activeLayerBadge');
+const dropOverlay      = document.getElementById('dropOverlay');
 
-mapCanvas.width  = MAP_W * EDITOR_SCALE;
-mapCanvas.height = MAP_H * EDITOR_SCALE;
 palCanvas.width  = TILESET_COLS * PAL_SCALE;
 palCanvas.height = TILESET_ROWS * PAL_SCALE;
 
+function updateCanvasSize() {
+  mapCanvas.width  = MAP_W * editorScale;
+  mapCanvas.height = MAP_H * editorScale;
+  zoomLabel.textContent = `${Math.round(editorScale / TILE_W)}×`;
+}
+updateCanvasSize();
+
+// ─── History (Undo / Redo) ────────────────────────────────────────────────────
+function cloneState() {
+  const layersCopy = {};
+  LAYERS.forEach(l => { layersCopy[l] = mapData[l].slice(); });
+  return {
+    mapData: layersCopy,
+    objects: objects.map(o => ({ ...o })),
+    nextObjId
+  };
+}
+
+function pushHistory(markDirty = true) {
+  const snapshot = cloneState();
+  history = history.slice(0, historyIndex + 1);
+  history.push(snapshot);
+  if (history.length > MAX_HISTORY) history.shift();
+  historyIndex = history.length - 1;
+  if (markDirty) setDirty(true);
+  updateHistoryButtons();
+  saveAutosave();
+}
+
+function resetHistory() {
+  history = [cloneState()];
+  historyIndex = 0;
+  updateHistoryButtons();
+}
+
+function applySnapshot(snap) {
+  LAYERS.forEach(l => { mapData[l] = snap.mapData[l].slice(); });
+  objects = snap.objects.map(o => ({ ...o }));
+  nextObjId = snap.nextObjId;
+  selectedObj = null;
+  renderMap();
+  renderObjectList();
+  renderValidation();
+  saveAutosave();
+}
+
+function undo() {
+  if (historyIndex <= 0) return;
+  historyIndex--;
+  applySnapshot(history[historyIndex]);
+  updateHistoryButtons();
+  setDirty(historyIndex > 0);
+  setStatus('Kumottu');
+}
+
+function redo() {
+  if (historyIndex >= history.length - 1) return;
+  historyIndex++;
+  applySnapshot(history[historyIndex]);
+  updateHistoryButtons();
+  setDirty(true);
+  setStatus('Tehty uudelleen');
+}
+
+function updateHistoryButtons() {
+  undoBtn.disabled = historyIndex <= 0;
+  redoBtn.disabled = historyIndex >= history.length - 1;
+}
+
+function setDirty(val) {
+  isDirty = val;
+  dirtyDot.classList.toggle('visible', isDirty);
+}
+
+function confirmDiscardIfDirty() {
+  if (!isDirty) return true;
+  return window.confirm('Kentässä on tallentamattomia muutoksia. Haluatko varmasti jatkaa ja korvata nykyisen kentän?');
+}
+
+// ─── Autosave ─────────────────────────────────────────────────────────────────
+function saveAutosave() {
+  try {
+    const payload = {
+      name: document.getElementById('levelName').value || 'new_level',
+      tmx: buildTMX(),
+      ts: Date.now()
+    };
+    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(payload));
+    const d = new Date(payload.ts);
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    autosaveInfoEl.textContent = `Luonnos tallennettu ${hh}:${mm}`;
+  } catch (_) {}
+}
+
+function tryLoadAutosave() {
+  try {
+    const raw = localStorage.getItem(AUTOSAVE_KEY);
+    if (!raw) return false;
+    const payload = JSON.parse(raw);
+    if (!payload || !payload.tmx) return false;
+    const parsed = parseTMX(payload.tmx);
+    applyParsed(parsed, payload.name || 'new_level', false);
+    setStatus(`Palautettu luonnos (${payload.name || 'new_level'})`);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 // ─── Map initialisation ──────────────────────────────────────────────────────
-function newMap() {
-  LAYERS.forEach(l => {
-    mapData[l] = new Array(MAP_W * MAP_H).fill(0);
-  });
+function newMap(skipConfirm = false) {
+  if (!skipConfirm && !confirmDiscardIfDirty()) return;
+  LAYERS.forEach(l => { mapData[l] = new Array(MAP_W * MAP_H).fill(0); });
   mapData['Sky'].fill(SKY_TILE);
   objects = [];
   nextObjId = 1;
+  selectedObj = null;
   document.getElementById('levelName').value = 'new_level';
+  setDirty(false);
+  resetHistory();
   renderMap();
   renderObjectList();
+  renderValidation();
+  saveAutosave();
   setStatus('Uusi kenttä luotu');
 }
 
-// ─── Tileset loading ──────────────────────────────────────────────────────────
-function loadTileset() {
+// ─── Asset loading ────────────────────────────────────────────────────────────
+function loadImage(src) {
   return new Promise(resolve => {
-    tilesetImg = new Image();
-    tilesetImg.onload = () => { renderPalette(); resolve(); };
-    tilesetImg.onerror = () => { setStatus('Varoitus: tileset kuvaa ei löydy (Joulu_tileset.png)'); resolve(); };
-    tilesetImg.src = 'Joulu_tileset.png';
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
   });
+}
+
+async function loadAssets() {
+  const [tileset, player, enemy, collectible] = await Promise.all([
+    loadImage(tilesetImageSrc),
+    loadImage('player.png'),
+    loadImage('enemy.png'),
+    loadImage('collectible.png')
+  ]);
+  tilesetImg = tileset;
+  spriteImgs.start = player;
+  spriteImgs.enemy = enemy;
+  spriteImgs.collectible = collectible;
+  if (!tilesetImg) setStatus(`Varoitus: tileset-kuvaa ei löydy (${tilesetImageSrc})`);
+  renderPalette();
+  renderSelectedPreview();
+  renderMap();
 }
 
 // ─── Palette rendering ────────────────────────────────────────────────────────
@@ -251,17 +737,49 @@ function renderPalette() {
   palCtx.fillStyle = '#1a1a2e';
   palCtx.fillRect(0, 0, palCanvas.width, palCanvas.height);
 
-  if (tilesetImg) {
-    for (let i = 0; i < TILE_COUNT; i++) {
-      const srcX = (i % TILESET_COLS) * TILE_W;
-      const srcY = Math.floor(i / TILESET_COLS) * TILE_H;
-      const dstX = (i % TILESET_COLS) * PAL_SCALE;
-      const dstY = Math.floor(i / TILESET_COLS) * PAL_SCALE;
-      palCtx.drawImage(tilesetImg, srcX, srcY, TILE_W, TILE_H, dstX, dstY, PAL_SCALE, PAL_SCALE);
+  const activeTileLayer = LAYERS.includes(currentLayer) ? currentLayer : lastTileLayer;
+
+  for (let i = 0; i < TILE_COUNT; i++) {
+    const tileId = i + 1;
+    const ownerLayer = getLayerForTile(tileId);
+    const allowedHere = ownerLayer === activeTileLayer;
+    const srcX = (i % TILESET_COLS) * TILE_W;
+    const srcY = Math.floor(i / TILESET_COLS) * TILE_H;
+    const dstX = (i % TILESET_COLS) * PAL_SCALE;
+    const dstY = Math.floor(i / TILESET_COLS) * PAL_SCALE;
+
+    if (!ownerLayer) {
+      // Unused empty slot in tileset
+      palCtx.fillStyle = 'rgba(0,0,0,0.45)';
+      palCtx.fillRect(dstX, dstY, PAL_SCALE, PAL_SCALE);
+      palCtx.strokeStyle = 'rgba(255,255,255,0.08)';
+      palCtx.lineWidth = 1;
+      palCtx.beginPath();
+      palCtx.moveTo(dstX + 6, dstY + 6);
+      palCtx.lineTo(dstX + PAL_SCALE - 6, dstY + PAL_SCALE - 6);
+      palCtx.stroke();
+      continue;
     }
+
+    if (tilesetImg) {
+      palCtx.save();
+      palCtx.globalAlpha = allowedHere ? 1.0 : 0.25;
+      palCtx.drawImage(tilesetImg, srcX, srcY, TILE_W, TILE_H, dstX, dstY, PAL_SCALE, PAL_SCALE);
+      palCtx.restore();
+    }
+
+    if (!allowedHere) {
+      palCtx.fillStyle = 'rgba(10,12,24,0.45)';
+      palCtx.fillRect(dstX, dstY, PAL_SCALE, PAL_SCALE);
+    }
+
+    // Small layer color dot in top-right corner
+    palCtx.fillStyle = LAYER_COLORS[ownerLayer];
+    palCtx.globalAlpha = allowedHere ? 0.95 : 0.45;
+    palCtx.fillRect(dstX + PAL_SCALE - 7, dstY + 3, 4, 4);
+    palCtx.globalAlpha = 1.0;
   }
 
-  // Grid
   palCtx.strokeStyle = 'rgba(255,255,255,0.12)';
   palCtx.lineWidth = 0.5;
   for (let c = 0; c <= TILESET_COLS; c++) {
@@ -277,18 +795,125 @@ function renderPalette() {
     palCtx.stroke();
   }
 
-  // Highlight selected tile
   if (selectedTile > 0) {
     const idx = selectedTile - 1;
     const sx = (idx % TILESET_COLS) * PAL_SCALE;
     const sy = Math.floor(idx / TILESET_COLS) * PAL_SCALE;
     palCtx.strokeStyle = '#e94560';
-    palCtx.lineWidth = 2;
-    palCtx.strokeRect(sx + 1, sy + 1, PAL_SCALE - 2, PAL_SCALE - 2);
+    palCtx.lineWidth = 2.5;
+    palCtx.strokeRect(sx + 1.5, sy + 1.5, PAL_SCALE - 3, PAL_SCALE - 3);
   }
 }
 
+function renderSelectedPreview() {
+  previewCtx.imageSmoothingEnabled = false;
+  previewCtx.fillStyle = '#1a1a2e';
+  previewCtx.fillRect(0, 0, previewCanvas.width, previewCanvas.height);
+
+  if (selectedTile > 0 && tilesetImg) {
+    const idx = selectedTile - 1;
+    const srcX = (idx % TILESET_COLS) * TILE_W;
+    const srcY = Math.floor(idx / TILESET_COLS) * TILE_H;
+    previewCtx.drawImage(tilesetImg, srcX, srcY, TILE_W, TILE_H, 0, 0, previewCanvas.width, previewCanvas.height);
+    const ownerLayer = getLayerForTile(selectedTile) || '–';
+    const cat = getTileCategoryLabel(selectedTile);
+    selectedInfo.innerHTML = `<strong>Tile #${selectedTile}</strong> (${cat})<br/>Taso: <span style="color:${LAYER_COLORS[ownerLayer] || '#ccc'}">${ownerLayer}</span>`;
+  } else {
+    previewCtx.strokeStyle = '#e94560';
+    previewCtx.lineWidth = 2;
+    previewCtx.beginPath();
+    previewCtx.moveTo(6, 6);
+    previewCtx.lineTo(34, 34);
+    previewCtx.moveTo(34, 6);
+    previewCtx.lineTo(6, 34);
+    previewCtx.stroke();
+    selectedInfo.innerHTML = `<strong>Tyhjä tile (0)</strong><br/>Pyyhkii ruudun`;
+  }
+}
+
+function drawTileById(ctx, tileId, dstX, dstY, size) {
+  if (!tilesetImg || tileId <= 0) return;
+  const idx = tileId - 1;
+  if (idx < 0 || idx >= TILE_COUNT) return;
+  const srcX = (idx % TILESET_COLS) * TILE_W;
+  const srcY = Math.floor(idx / TILESET_COLS) * TILE_H;
+  ctx.drawImage(tilesetImg, srcX, srcY, TILE_W, TILE_H, dstX, dstY, size, size);
+}
+
 // ─── Map rendering ────────────────────────────────────────────────────────────
+function drawObject(obj, isGhost = false) {
+  const gx = obj.x - TILE_W * 0.5;
+  const gy = obj.y - TILE_H;
+  const dx = gx / TILE_W * editorScale;
+  const dy = gy / TILE_H * editorScale;
+  const cx = dx + editorScale * 0.5;
+  const cy = dy + editorScale * 0.5;
+  const r  = editorScale * 0.42;
+
+  mapCtx.save();
+  if (isGhost) mapCtx.globalAlpha = 0.55;
+
+  // Enemy patrol radius ring
+  if (obj.type === 'enemy' && obj.radius) {
+    const er = obj.radius / TILE_W * editorScale;
+    mapCtx.save();
+    mapCtx.strokeStyle = isGhost ? 'rgba(255,140,140,0.8)' : 'rgba(255,255,255,0.75)';
+    mapCtx.lineWidth = 1.2;
+    mapCtx.setLineDash([4, 3]);
+    mapCtx.beginPath();
+    mapCtx.arc(cx, cy, er, 0, Math.PI * 2);
+    mapCtx.stroke();
+    mapCtx.restore();
+  }
+
+  const sprite = spriteImgs[obj.type];
+  const color = obj.type === 'start' ? '#00c850' : obj.type === 'enemy' ? '#dc3232' : '#ffc800';
+
+  if (sprite) {
+    // Subtle backdrop circle so sprite stands out on any tile
+    mapCtx.fillStyle = obj.type === 'start' ? 'rgba(0,200,80,0.28)'
+      : obj.type === 'enemy' ? 'rgba(220,50,50,0.28)'
+      : 'rgba(255,200,0,0.28)';
+    mapCtx.beginPath();
+    mapCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    mapCtx.fill();
+
+    mapCtx.imageSmoothingEnabled = false;
+    mapCtx.drawImage(sprite, 0, 0, TILE_W, TILE_H, dx, dy, editorScale, editorScale);
+
+    // Crisp colored ring
+    mapCtx.strokeStyle = color;
+    mapCtx.lineWidth = 1.5;
+    mapCtx.beginPath();
+    mapCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    mapCtx.stroke();
+  } else {
+    mapCtx.beginPath();
+    mapCtx.arc(cx, cy, r * 0.9, 0, Math.PI * 2);
+    mapCtx.fillStyle = color;
+    mapCtx.fill();
+
+    mapCtx.fillStyle = obj.type === 'collectible' ? '#111' : '#fff';
+    mapCtx.font = `bold ${Math.floor(r * 1.1)}px monospace`;
+    mapCtx.textAlign = 'center';
+    mapCtx.textBaseline = 'middle';
+    const lbl = obj.type === 'start' ? 'S' : obj.type === 'enemy' ? 'E' : 'C';
+    mapCtx.fillText(lbl, cx, cy);
+  }
+
+  if (!isGhost && obj === selectedObj) {
+    mapCtx.strokeStyle = '#fff';
+    mapCtx.lineWidth = 2;
+    mapCtx.setLineDash([4, 3]);
+    mapCtx.beginPath();
+    mapCtx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+    mapCtx.stroke();
+    mapCtx.setLineDash([]);
+  }
+
+  mapCtx.restore();
+}
+
 function renderMap() {
   mapCtx.imageSmoothingEnabled = false;
 
@@ -296,126 +921,116 @@ function renderMap() {
   for (let r = 0; r < MAP_H; r++) {
     for (let c = 0; c < MAP_W; c++) {
       mapCtx.fillStyle = (r + c) % 2 === 0 ? '#1a1a2e' : '#20203a';
-      mapCtx.fillRect(c * EDITOR_SCALE, r * EDITOR_SCALE, EDITOR_SCALE, EDITOR_SCALE);
+      mapCtx.fillRect(c * editorScale, r * editorScale, editorScale, editorScale);
     }
-  }
-
-  if (!tilesetImg) {
-    // Draw placeholder grid text
-    mapCtx.fillStyle = '#333';
-    mapCtx.font = '10px monospace';
-    mapCtx.fillText('Tileset ei ladattu', 8, 20);
   }
 
   // Tile layers
   LAYERS.forEach(layerName => {
     const tiles = mapData[layerName];
     if (!tiles || !tilesetImg || !layerVisible[layerName]) return;
+    mapCtx.save();
+    if (dimOtherLayers && currentLayer !== layerName) {
+      mapCtx.globalAlpha = 0.3;
+    }
     for (let r = 0; r < MAP_H; r++) {
       for (let c = 0; c < MAP_W; c++) {
         const tileId = tiles[r * MAP_W + c];
         if (tileId === 0) continue;
-        const idx = tileId - 1;
-        if (idx < 0 || idx >= TILE_COUNT) continue;
-        const srcX = (idx % TILESET_COLS) * TILE_W;
-        const srcY = Math.floor(idx / TILESET_COLS) * TILE_H;
-        mapCtx.drawImage(tilesetImg, srcX, srcY, TILE_W, TILE_H,
-          c * EDITOR_SCALE, r * EDITOR_SCALE, EDITOR_SCALE, EDITOR_SCALE);
+        drawTileById(mapCtx, tileId, c * editorScale, r * editorScale, editorScale);
       }
     }
+    mapCtx.restore();
   });
 
-  // Objects (rendered at game coords = TMX coords after fixPosition)
-  if (!layerVisible['Objects']) return;
-  objects.forEach(obj => {
-    // fixPosition: gameX = tmxX - tileW/2, gameY = tmxY - tileH
-    const gx = obj.x - TILE_W * 0.5;
-    const gy = obj.y - TILE_H;
-    const cx = gx / TILE_W * EDITOR_SCALE + EDITOR_SCALE * 0.5;
-    const cy = gy / TILE_H * EDITOR_SCALE + EDITOR_SCALE * 0.5;
-    const r  = EDITOR_SCALE * 0.38;
-
-    // Enemy patrol radius ring
-    if (obj.type === 'enemy' && obj.radius) {
-      const er = obj.radius / TILE_W * EDITOR_SCALE;
-      mapCtx.save();
-      mapCtx.strokeStyle = 'rgba(255,255,255,0.7)';
-      mapCtx.lineWidth = 1;
-      mapCtx.setLineDash([3, 3]);
-      mapCtx.beginPath();
-      mapCtx.arc(cx, cy, er, 0, Math.PI * 2);
-      mapCtx.stroke();
-      mapCtx.restore();
+  // Objects
+  if (layerVisible['Objects']) {
+    mapCtx.save();
+    if (dimOtherLayers && currentLayer !== 'Objects') {
+      mapCtx.globalAlpha = 0.35;
     }
+    objects.forEach(obj => drawObject(obj, false));
+    mapCtx.restore();
+  }
 
-    // Circle fill
-    mapCtx.beginPath();
-    mapCtx.arc(cx, cy, r, 0, Math.PI * 2);
-    if (obj.type === 'start')       mapCtx.fillStyle = 'rgba(0,200,80,0.85)';
-    else if (obj.type === 'enemy')  mapCtx.fillStyle = 'rgba(220,50,50,0.85)';
-    else                            mapCtx.fillStyle = 'rgba(255,200,0,0.85)';
-    mapCtx.fill();
-
-    // Label
-    mapCtx.fillStyle = '#fff';
-    mapCtx.font = `bold ${Math.floor(r * 1.1)}px monospace`;
-    mapCtx.textAlign = 'center';
-    mapCtx.textBaseline = 'middle';
-    const lbl = obj.type === 'start' ? 'S' : obj.type === 'enemy' ? 'E' : 'C';
-    mapCtx.fillText(lbl, cx, cy);
-
-    // Selection ring
-    if (obj === selectedObj) {
-      mapCtx.strokeStyle = '#fff';
-      mapCtx.lineWidth = 2;
-      mapCtx.setLineDash([4, 3]);
-      mapCtx.beginPath();
-      mapCtx.arc(cx, cy, r + 4, 0, Math.PI * 2);
-      mapCtx.stroke();
-      mapCtx.setLineDash([]);
+  // Hover preview (ghost cursor)
+  if (hoverPos && !isPainting && !draggingObj) {
+    const { col, row, px, py } = hoverPos;
+    if (col >= 0 && col < MAP_W && row >= 0 && row < MAP_H) {
+      if (currentTool === 'object') {
+        if (!findObjAtPx(px, py)) {
+          const { tmxX, tmxY } = canvasPxToTmx(px, py);
+          const ghost = {
+            type: currentObjType,
+            x: tmxX,
+            y: tmxY,
+            radius: currentObjType === 'enemy' ? (parseInt(document.getElementById('enemyRadius').value, 10) || 20) : undefined
+          };
+          drawObject(ghost, true);
+        }
+      } else if (currentTool === 'paint' || currentTool === 'fill') {
+        mapCtx.save();
+        mapCtx.globalAlpha = 0.55;
+        drawTileById(mapCtx, selectedTile, col * editorScale, row * editorScale, editorScale);
+        mapCtx.globalAlpha = 1;
+        mapCtx.strokeStyle = '#ffd080';
+        mapCtx.lineWidth = 2;
+        mapCtx.strokeRect(col * editorScale + 1, row * editorScale + 1, editorScale - 2, editorScale - 2);
+        mapCtx.restore();
+      } else if (currentTool === 'erase') {
+        mapCtx.save();
+        mapCtx.fillStyle = 'rgba(233, 69, 96, 0.25)';
+        mapCtx.fillRect(col * editorScale, row * editorScale, editorScale, editorScale);
+        mapCtx.strokeStyle = '#e94560';
+        mapCtx.lineWidth = 2;
+        mapCtx.strokeRect(col * editorScale + 1, row * editorScale + 1, editorScale - 2, editorScale - 2);
+        mapCtx.restore();
+      } else if (currentTool === 'eyedropper') {
+        mapCtx.save();
+        mapCtx.strokeStyle = '#58d68d';
+        mapCtx.lineWidth = 2;
+        mapCtx.strokeRect(col * editorScale + 1, row * editorScale + 1, editorScale - 2, editorScale - 2);
+        mapCtx.restore();
+      }
     }
-  });
+  }
 
   // Grid overlay
-  mapCtx.strokeStyle = 'rgba(255,255,255,0.07)';
-  mapCtx.lineWidth = 0.5;
-  for (let c = 0; c <= MAP_W; c++) {
-    mapCtx.beginPath();
-    mapCtx.moveTo(c * EDITOR_SCALE, 0);
-    mapCtx.lineTo(c * EDITOR_SCALE, mapCanvas.height);
-    mapCtx.stroke();
+  if (showGrid) {
+    mapCtx.strokeStyle = 'rgba(255,255,255,0.09)';
+    mapCtx.lineWidth = 0.5;
+    for (let c = 0; c <= MAP_W; c++) {
+      mapCtx.beginPath();
+      mapCtx.moveTo(c * editorScale, 0);
+      mapCtx.lineTo(c * editorScale, mapCanvas.height);
+      mapCtx.stroke();
+    }
+    for (let r = 0; r <= MAP_H; r++) {
+      mapCtx.beginPath();
+      mapCtx.moveTo(0, r * editorScale);
+      mapCtx.lineTo(mapCanvas.width, r * editorScale);
+      mapCtx.stroke();
+    }
   }
-  for (let r = 0; r <= MAP_H; r++) {
-    mapCtx.beginPath();
-    mapCtx.moveTo(0, r * EDITOR_SCALE);
-    mapCtx.lineTo(mapCanvas.width, r * EDITOR_SCALE);
-    mapCtx.stroke();
-  }
-
-  // Active layer highlight border
-  mapCtx.strokeStyle = 'rgba(233,69,96,0.25)';
-  mapCtx.lineWidth = 3;
-  mapCtx.strokeRect(1, 1, mapCanvas.width - 2, mapCanvas.height - 2);
 }
 
-// ─── Object list ─────────────────────────────────────────────────────────────
+// ─── Object list & validation ─────────────────────────────────────────────────
 function renderObjectList() {
   objectListEl.innerHTML = '';
+  objCountEl.textContent = objects.length;
+
   if (objects.length === 0) {
-    objectListEl.innerHTML = '<span style="color:#555">Ei objekteja</span>';
+    objectListEl.innerHTML = '<span style="color:#666">Ei objekteja</span>';
     return;
   }
   objects.forEach((obj, i) => {
-    const gx = Math.round((obj.x - TILE_W * 0.5) / TILE_W);
-    const gy = Math.round((obj.y - TILE_H) / TILE_H);
-    let label = `${obj.type} (${gx},${gy})`;
+    const gx = Math.round(((obj.x - TILE_W * 0.5) / TILE_W) * 10) / 10;
+    const gy = Math.round(((obj.y - TILE_H) / TILE_H) * 10) / 10;
+    let label = `${obj.type} (${gx}, ${gy})`;
     if (obj.type === 'enemy') label += ` r${obj.radius}`;
 
     const div = document.createElement('div');
-    div.className = 'obj-item';
-    if (obj === selectedObj) {
-      div.classList.add('selected');
-    }
+    div.className = 'obj-item' + (obj === selectedObj ? ' selected' : '');
 
     const span = document.createElement('span');
     span.textContent = label;
@@ -428,13 +1043,13 @@ function renderObjectList() {
       e.stopPropagation();
       if (obj === selectedObj) selectedObj = null;
       objects.splice(i, 1);
+      pushHistory();
       renderMap();
       renderObjectList();
+      renderValidation();
     });
 
-    // Klikkaus valitsee objektin
-    div.addEventListener('click', e => {
-      if (e.target === del) return; // Älä käsittele jos klikataan del-painiketta
+    div.addEventListener('click', () => {
       selectedObj = obj;
       if (obj.type === 'enemy') {
         document.getElementById('enemyRadius').value = obj.radius;
@@ -450,17 +1065,34 @@ function renderObjectList() {
   });
 }
 
-// ─── Half-tile snapping ───────────────────────────────────────────────────────
-// Returns TMX coords snapped to TILE_W/2 grid from canvas pixel position
+function renderValidation() {
+  const hasStart = objects.some(o => o.type === 'start');
+  const collectibleCount = objects.filter(o => o.type === 'collectible').length;
+  const enemyCount = objects.filter(o => o.type === 'enemy').length;
+
+  const lines = [];
+  if (hasStart) {
+    lines.push('<span class="val-ok">✓ Aloituspiste asetettu</span>');
+  } else {
+    lines.push('<span class="val-err">✗ Aloituspiste (Start) puuttuu</span>');
+  }
+  if (collectibleCount > 0) {
+    lines.push(`<span class="val-ok">✓ Kerättäviä: ${collectibleCount}</span>`);
+  } else {
+    lines.push('<span class="val-warn">! Ei kerättäviä (Collectible)</span>');
+  }
+  lines.push(`<span style="color:#9aa8c2">• Vihollisia: ${enemyCount}</span>`);
+
+  validationBox.innerHTML = lines.join('');
+}
+
+// ─── Coordinate & hit-testing helpers ─────────────────────────────────────────
 function canvasPxToTmx(px, py) {
-  const step = TILE_W / 2;  // 4 game pixels = half tile
-  // Subtract EDITOR_SCALE*0.5 to invert the offset added in objCanvasPos.
-  // Without this, every placement drifts one tile to the right/down.
-  const rawGX = (px - EDITOR_SCALE * 0.5) / EDITOR_SCALE * TILE_W;
-  const rawGY = (py - EDITOR_SCALE * 0.5) / EDITOR_SCALE * TILE_H;
+  const step = TILE_W / 2;
+  const rawGX = (px - editorScale * 0.5) / editorScale * TILE_W;
+  const rawGY = (py - editorScale * 0.5) / editorScale * TILE_H;
   const snappedGX = Math.round(rawGX / step) * step;
   const snappedGY = Math.round(rawGY / step) * step;
-  // Clamp so objects stay within the map
   const clampedGX = Math.max(0, Math.min((MAP_W - 1) * TILE_W + step, snappedGX));
   const clampedGY = Math.max(0, Math.min((MAP_H - 1) * TILE_H + step, snappedGY));
   return {
@@ -469,7 +1101,6 @@ function canvasPxToTmx(px, py) {
   };
 }
 
-// ─── Object hit-testing helpers ──────────────────────────────────────────────
 function getCanvasPx(e) {
   const rect = mapCanvas.getBoundingClientRect();
   return {
@@ -482,13 +1113,13 @@ function objCanvasPos(obj) {
   const gx = obj.x - TILE_W * 0.5;
   const gy = obj.y - TILE_H;
   return {
-    cx: gx / TILE_W * EDITOR_SCALE + EDITOR_SCALE * 0.5,
-    cy: gy / TILE_H * EDITOR_SCALE + EDITOR_SCALE * 0.5
+    cx: gx / TILE_W * editorScale + editorScale * 0.5,
+    cy: gy / TILE_H * editorScale + editorScale * 0.5
   };
 }
 
 function findObjAtPx(px, py) {
-  const hitR = EDITOR_SCALE * 0.55;
+  const hitR = editorScale * 0.55;
   for (let i = objects.length - 1; i >= 0; i--) {
     const { cx, cy } = objCanvasPos(objects[i]);
     if (Math.hypot(px - cx, py - cy) <= hitR) return objects[i];
@@ -496,23 +1127,22 @@ function findObjAtPx(px, py) {
   return null;
 }
 
-// ─── Tile painting helpers ────────────────────────────────────────────────────
 function getMapTile(e) {
-  const rect = mapCanvas.getBoundingClientRect();
-  const scaleX = mapCanvas.width / rect.width;
-  const scaleY = mapCanvas.height / rect.height;
-  const x = (e.clientX - rect.left) * scaleX;
-  const y = (e.clientY - rect.top)  * scaleY;
+  const { px, py } = getCanvasPx(e);
   return {
-    col: Math.floor(x / EDITOR_SCALE),
-    row: Math.floor(y / EDITOR_SCALE)
+    col: Math.floor(px / editorScale),
+    row: Math.floor(py / editorScale),
+    px,
+    py
   };
 }
 
+// ─── Tile operations ──────────────────────────────────────────────────────────
 function floodFill(layer, startCol, startRow, newTile) {
   const tiles = mapData[layer];
+  if (!tiles) return false;
   const oldTile = tiles[startRow * MAP_W + startCol];
-  if (oldTile === newTile) return;
+  if (oldTile === newTile) return false;
   const stack = [[startCol, startRow]];
   while (stack.length) {
     const [c, r] = stack.pop();
@@ -521,10 +1151,55 @@ function floodFill(layer, startCol, startRow, newTile) {
     tiles[r * MAP_W + c] = newTile;
     stack.push([c+1,r],[c-1,r],[c,r+1],[c,r-1]);
   }
+  return true;
+}
+
+function pickTileAt(col, row) {
+  if (col < 0 || col >= MAP_W || row < 0 || row >= MAP_H) return;
+  const idx = row * MAP_W + col;
+  let picked = 0;
+  if (LAYERS.includes(currentLayer) && mapData[currentLayer][idx] > 0) {
+    picked = mapData[currentLayer][idx];
+  } else {
+    // Fallback: pick topmost visible tile
+    for (let i = LAYERS.length - 1; i >= 0; i--) {
+      const l = LAYERS[i];
+      if (layerVisible[l] && mapData[l][idx] > 0) {
+        picked = mapData[l][idx];
+        break;
+      }
+    }
+  }
+  if (picked === 0) {
+    selectedTile = 0;
+    if (currentLayer === 'Objects') setLayer(lastTileLayer);
+    setTool('erase');
+    renderPalette();
+    renderSelectedPreview();
+    setStatus('Pipetti: tyhjä ruutu');
+    return;
+  }
+  const targetLayer = getLayerForTile(picked);
+  if (!targetLayer) {
+    setStatus(`Pipetti: tile #${picked} ei ole muokattava`);
+    return;
+  }
+  selectedTile = picked;
+  lastTileByLayer[targetLayer] = picked;
+  if (currentLayer !== targetLayer) setLayer(targetLayer);
+  setTool('paint');
+  renderPalette();
+  renderSelectedPreview();
+  setStatus(`Pipetti: tile #${picked} (${getTileCategoryLabel(picked)} → ${targetLayer})`);
 }
 
 function applyTool(col, row, px, py) {
   if (col < 0 || col >= MAP_W || row < 0 || row >= MAP_H) return;
+
+  if (currentTool === 'eyedropper') {
+    pickTileAt(col, row);
+    return;
+  }
 
   if (currentTool === 'object') {
     const { tmxX, tmxY } = (px !== undefined)
@@ -535,51 +1210,170 @@ function applyTool(col, row, px, py) {
       if (idx >= 0) objects.splice(idx, 1);
       objects.push({ id: nextObjId++, type: 'start', x: tmxX, y: tmxY });
     } else if (currentObjType === 'enemy') {
-      const radius = parseInt(document.getElementById('enemyRadius').value) || 20;
+      const radius = parseInt(document.getElementById('enemyRadius').value, 10) || 20;
       objects.push({ id: nextObjId++, type: 'enemy', x: tmxX, y: tmxY, radius });
     } else if (currentObjType === 'collectible') {
       objects.push({ id: nextObjId++, type: 'collectible', x: tmxX, y: tmxY });
     }
+    pushHistory();
     renderMap();
     renderObjectList();
+    renderValidation();
     return;
   }
+
+  if (!LAYERS.includes(currentLayer)) return;
 
   if (currentTool === 'fill') {
     const val = (paintValue !== null) ? paintValue : selectedTile;
-    floodFill(currentLayer, col, row, val);
-    renderMap();
+    if (!isTileAllowedOnLayer(val, currentLayer)) {
+      setStatus(`Tile #${val} ei ole sallittu tasolla ${currentLayer}`);
+      return;
+    }
+    if (floodFill(currentLayer, col, row, val)) {
+      pushHistory();
+      renderMap();
+    }
     return;
   }
 
-  // paint / erase
   const val = (paintValue !== null) ? paintValue : (currentTool === 'erase' ? 0 : selectedTile);
-  mapData[currentLayer][row * MAP_W + col] = val;
+  if (!isTileAllowedOnLayer(val, currentLayer)) {
+    setStatus(`Tile #${val} ei ole sallittu tasolla ${currentLayer}`);
+    return;
+  }
+  const idx = row * MAP_W + col;
+  if (mapData[currentLayer][idx] !== val) {
+    mapData[currentLayer][idx] = val;
+    strokeChanged = true;
+    renderMap();
+  }
+}
+
+// ─── Tool & layer switching (kept strictly in sync) ───────────────────────────
+function ensureValidTileForLayer(layer) {
+  if (!LAYERS.includes(layer)) return;
+  if (selectedTile > 0 && !isTileAllowedOnLayer(selectedTile, layer)) {
+    selectedTile = lastTileByLayer[layer];
+  }
+}
+
+function setTool(tool) {
+  currentTool = tool;
+  if (tool !== 'object' && tool !== 'eyedropper') lastTileTool = tool;
+  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+  objSection.classList.toggle('visible', tool === 'object');
+
+  if (tool === 'object') {
+    currentLayer = 'Objects';
+    if (!layerVisible['Objects']) toggleLayerVisibility('Objects', true);
+  } else if (currentLayer === 'Objects') {
+    currentLayer = lastTileLayer;
+    ensureValidTileForLayer(currentLayer);
+  } else {
+    selectedObj = null;
+    if (tool === 'paint' || tool === 'fill') {
+      if (selectedTile === 0 || !isTileAllowedOnLayer(selectedTile, currentLayer)) {
+        selectedTile = lastTileByLayer[currentLayer];
+      }
+    }
+  }
+
+  updateLayerUI();
+  renderPalette();
+  renderSelectedPreview();
+  renderMap();
+  renderObjectList();
+}
+
+function setLayer(layer) {
+  currentLayer = layer;
+  if (layer === 'Objects') {
+    currentTool = 'object';
+    document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === 'object'));
+    objSection.classList.add('visible');
+  } else {
+    lastTileLayer = layer;
+    if (currentTool === 'object') {
+      currentTool = lastTileTool;
+      selectedObj = null;
+      document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === currentTool));
+      objSection.classList.remove('visible');
+    }
+    ensureValidTileForLayer(layer);
+  }
+  if (!layerVisible[layer]) toggleLayerVisibility(layer, true);
+  updateLayerUI();
+  renderPalette();
+  renderSelectedPreview();
+  renderMap();
+  renderObjectList();
+}
+
+function updateLayerUI() {
+  document.querySelectorAll('[data-layer]').forEach(b => b.classList.toggle('active', b.dataset.layer === currentLayer));
+  activeLayerBadge.innerHTML = `Aktiivinen taso: <strong style="color:#fff">${currentLayer}</strong>`;
+}
+
+function toggleLayerVisibility(layer, forceState) {
+  layerVisible[layer] = (forceState !== undefined) ? forceState : !layerVisible[layer];
+  const btn = document.querySelector(`[data-eye="${layer}"]`);
+  if (btn) {
+    btn.classList.toggle('hidden', !layerVisible[layer]);
+    btn.textContent = layerVisible[layer] ? '👁' : '—';
+  }
   renderMap();
 }
 
 // ─── Map mouse events ─────────────────────────────────────────────────────────
 mapCanvas.addEventListener('mousedown', e => {
-  if (e.button === 2) {
-    // Right-click always erases tiles (not objects)
-    if (currentTool !== 'object') {
-      e.preventDefault();
-      isPainting = true;
-      paintValue = 0;
-      applyTool(getMapTile(e).col, getMapTile(e).row);
-    }
+  const { col, row, px, py } = getMapTile(e);
+
+  // Alt+click always acts as eyedropper
+  if (e.altKey && e.button === 0) {
+    e.preventDefault();
+    pickTileAt(col, row);
     return;
   }
+
+  if (e.button === 2) {
+    e.preventDefault();
+    if (currentTool === 'object') {
+      const hit = findObjAtPx(px, py);
+      if (hit) {
+        const idx = objects.indexOf(hit);
+        if (idx >= 0) {
+          if (hit === selectedObj) selectedObj = null;
+          objects.splice(idx, 1);
+          pushHistory();
+          renderMap();
+          renderObjectList();
+          renderValidation();
+          setStatus('Objekti poistettu');
+        }
+      }
+      return;
+    }
+    if (!LAYERS.includes(currentLayer)) return;
+    isPainting = true;
+    strokeChanged = false;
+    paintValue = 0;
+    applyTool(col, row);
+    return;
+  }
+
   if (e.button !== 0) return;
 
-  const { px, py } = getCanvasPx(e);
-  const { col, row } = getMapTile(e);
+  if (currentTool === 'eyedropper') {
+    pickTileAt(col, row);
+    return;
+  }
 
   if (currentTool === 'object') {
     const hit = findObjAtPx(px, py);
     if (hit) {
-      // Start dragging the hit object and select it
       draggingObj = hit;
+      dragChanged = false;
       selectedObj = hit;
       if (hit.type === 'enemy') {
         document.getElementById('enemyRadius').value = hit.radius;
@@ -587,22 +1381,28 @@ mapCanvas.addEventListener('mousedown', e => {
       renderMap();
       renderObjectList();
     } else {
-      // Click on empty space: deselect and place/delete
       selectedObj = null;
       applyTool(col, row, px, py);
     }
     return;
   }
 
+  if (currentTool === 'fill') {
+    paintValue = selectedTile;
+    applyTool(col, row);
+    paintValue = null;
+    return;
+  }
+
   isPainting = true;
-  if (currentTool === 'paint') paintValue = selectedTile;
-  else if (currentTool === 'erase') paintValue = 0;
+  strokeChanged = false;
+  paintValue = (currentTool === 'erase') ? 0 : selectedTile;
   applyTool(col, row);
 });
 
 mapCanvas.addEventListener('mousemove', e => {
-  const { px, py } = getCanvasPx(e);
-  const { col, row } = getMapTile(e);
+  const { col, row, px, py } = getMapTile(e);
+  hoverPos = { col, row, px, py };
 
   if (currentTool === 'object') {
     const { tmxX, tmxY } = canvasPxToTmx(px, py);
@@ -612,100 +1412,182 @@ mapCanvas.addEventListener('mousemove', e => {
     coordEl.textContent = `½-tile: (${dispX}, ${dispY})`;
 
     if (draggingObj) {
-      draggingObj.x = tmxX;
-      draggingObj.y = tmxY;
-      renderMap();
-      renderObjectList();
+      if (draggingObj.x !== tmxX || draggingObj.y !== tmxY) {
+        draggingObj.x = tmxX;
+        draggingObj.y = tmxY;
+        dragChanged = true;
+        renderObjectList();
+      }
       mapCanvas.style.cursor = 'grabbing';
     } else {
       mapCanvas.style.cursor = findObjAtPx(px, py) ? 'grab' : 'crosshair';
     }
+    renderMap();
     return;
   }
 
   coordEl.textContent = `Tile: (${col}, ${row})  px: (${col*TILE_W}, ${row*TILE_H})`;
-
-  mapCanvas.style.cursor = 'crosshair';
-  if (isPainting && currentTool !== 'fill') applyTool(col, row);
+  mapCanvas.style.cursor = (currentTool === 'eyedropper' || e.altKey) ? 'copy' : 'crosshair';
+  if (isPainting && currentTool !== 'fill') {
+    applyTool(col, row);
+  } else {
+    renderMap();
+  }
 });
 
-mapCanvas.addEventListener('mouseup', () => {
+function finishPointerAction() {
+  if (isPainting && strokeChanged) {
+    pushHistory();
+  }
+  if (draggingObj && dragChanged) {
+    pushHistory();
+  }
   draggingObj = null;
+  dragChanged = false;
   isPainting = false;
+  strokeChanged = false;
   paintValue = null;
-});
+}
+
+window.addEventListener('mouseup', finishPointerAction);
 mapCanvas.addEventListener('mouseleave', () => {
-  draggingObj = null;
-  isPainting = false;
-  paintValue = null;
+  hoverPos = null;
   coordEl.textContent = 'Tile: –';
   mapCanvas.style.cursor = 'crosshair';
+  renderMap();
 });
-
-// Prevent context menu on right-click
 mapCanvas.addEventListener('contextmenu', e => e.preventDefault());
 
-// ─── Palette click ────────────────────────────────────────────────────────────
+// Ctrl + wheel zoom
+document.getElementById('mapArea').addEventListener('wheel', e => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  changeZoom(e.deltaY < 0 ? 1 : -1);
+}, { passive: false });
+
+function changeZoom(deltaSteps) {
+  const currentMult = Math.round(editorScale / TILE_W);
+  const nextMult = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, currentMult + deltaSteps));
+  if (nextMult === currentMult) return;
+  editorScale = nextMult * TILE_W;
+  updateCanvasSize();
+  renderMap();
+}
+
+document.getElementById('zoomInBtn').addEventListener('click', () => changeZoom(1));
+document.getElementById('zoomOutBtn').addEventListener('click', () => changeZoom(-1));
+
+// ─── Palette events ───────────────────────────────────────────────────────────
 palCanvas.addEventListener('click', e => {
   const rect = palCanvas.getBoundingClientRect();
   const col = Math.floor((e.clientX - rect.left) / PAL_SCALE);
   const row = Math.floor((e.clientY - rect.top)  / PAL_SCALE);
-  if (col >= 0 && col < TILESET_COLS && row >= 0 && row < TILESET_ROWS) {
-    selectedTile = row * TILESET_COLS + col + 1;
-    selectedInfo.textContent = `Valittu: tile ${selectedTile} (${col},${row})`;
+  if (col < 0 || col >= TILESET_COLS || row < 0 || row >= TILESET_ROWS) return;
+
+  const tileId = row * TILESET_COLS + col + 1;
+  const targetLayer = getLayerForTile(tileId);
+  if (!targetLayer) {
+    setStatus(`Tile #${tileId} on tyhjä/käyttämätön`);
+    return;
+  }
+
+  const switchedLayer = currentLayer !== targetLayer;
+  selectedTile = tileId;
+  lastTileByLayer[targetLayer] = tileId;
+
+  if (switchedLayer) {
+    setLayer(targetLayer);
+  }
+  if (currentTool === 'erase' || currentTool === 'object' || currentTool === 'eyedropper') {
+    setTool('paint');
+  } else {
     renderPalette();
+    renderSelectedPreview();
+  }
+
+  if (switchedLayer) {
+    setStatus(`Vaihdettu tasolle ${targetLayer} (${getTileCategoryLabel(tileId)} #${tileId})`);
   }
 });
-document.getElementById('tileEmptyBtn').addEventListener('click', () => {
-  selectedTile = 0;
-  selectedInfo.textContent = 'Valittu: tyhjä (0)';
-  renderPalette();
+
+palCanvas.addEventListener('mousemove', e => {
+  const rect = palCanvas.getBoundingClientRect();
+  const col = Math.floor((e.clientX - rect.left) / PAL_SCALE);
+  const row = Math.floor((e.clientY - rect.top)  / PAL_SCALE);
+  if (col < 0 || col >= TILESET_COLS || row < 0 || row >= TILESET_ROWS) {
+    palCanvas.title = '';
+    return;
+  }
+  const tileId = row * TILESET_COLS + col + 1;
+  const ownerLayer = getLayerForTile(tileId);
+  if (!ownerLayer) {
+    palCanvas.title = `Tile #${tileId}: käyttämätön`;
+    palCanvas.style.cursor = 'not-allowed';
+  } else {
+    palCanvas.style.cursor = 'pointer';
+    const cat = getTileCategoryLabel(tileId);
+    palCanvas.title = ownerLayer === currentLayer
+      ? `Tile #${tileId} • ${cat} (${ownerLayer})`
+      : `Tile #${tileId} • ${cat} (${ownerLayer}) — klikkaa vaihtaaksesi tasoa`;
+  }
 });
 
-// ─── Tool / layer / object buttons ───────────────────────────────────────────
+document.getElementById('tileEmptyBtn').addEventListener('click', () => {
+  selectedTile = 0;
+  renderPalette();
+  renderSelectedPreview();
+  if (currentLayer === 'Objects') setLayer(lastTileLayer);
+  setTool('erase');
+});
+
+// ─── Sidebar controls ─────────────────────────────────────────────────────────
 document.querySelectorAll('[data-tool]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    currentTool = btn.dataset.tool;
-    document.querySelectorAll('[data-tool]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    objSection.classList.toggle('visible', currentTool === 'object');
-  });
+  btn.addEventListener('click', () => setTool(btn.dataset.tool));
 });
 document.querySelectorAll('[data-layer]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    currentLayer = btn.dataset.layer;
-    document.querySelectorAll('[data-layer]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderMap();
-  });
+  btn.addEventListener('click', () => setLayer(btn.dataset.layer));
 });
 document.querySelectorAll('[data-eye]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const layer = btn.dataset.eye;
-    layerVisible[layer] = !layerVisible[layer];
-    btn.classList.toggle('hidden', !layerVisible[layer]);
-    renderMap();
-  });
+  btn.addEventListener('click', () => toggleLayerVisibility(btn.dataset.eye));
 });
 document.querySelectorAll('[data-obj]').forEach(btn => {
   btn.addEventListener('click', () => {
     currentObjType = btn.dataset.obj;
     document.querySelectorAll('[data-obj]').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    // Varmista että object-työkalu on aktiivinen
-    if (currentTool !== 'object') {
-      setTool('object');
-    }
+    if (currentTool !== 'object') setTool('object');
   });
 });
 
-// ─── TMX parsing ─────────────────────────────────────────────────────────────
+document.getElementById('dimLayersChk').addEventListener('change', e => {
+  dimOtherLayers = e.target.checked;
+  renderMap();
+});
+document.getElementById('showGridChk').addEventListener('change', e => {
+  showGrid = e.target.checked;
+  renderMap();
+});
+
+let radiusTimer = null;
+document.getElementById('enemyRadius').addEventListener('input', () => {
+  if (selectedObj && selectedObj.type === 'enemy') {
+    selectedObj.radius = parseInt(document.getElementById('enemyRadius').value, 10) || 4;
+    renderMap();
+    renderObjectList();
+    clearTimeout(radiusTimer);
+    radiusTimer = setTimeout(() => pushHistory(), 300);
+  }
+});
+
+// ─── TMX parsing & export ─────────────────────────────────────────────────────
 function parseTMX(xmlText) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(xmlText, 'text/xml');
+  if (doc.querySelector('parsererror')) {
+    throw new Error('Virheellinen TMX/XML-tiedosto');
+  }
 
   const result = { layers: {}, objects: [], nextObjId: 1 };
-
   doc.querySelectorAll('layer').forEach(layerEl => {
     const name = layerEl.getAttribute('name');
     const dataEl = layerEl.querySelector('data');
@@ -715,7 +1597,7 @@ function parseTMX(xmlText) {
   });
 
   doc.querySelectorAll('objectgroup[name="Objects"] object').forEach(obj => {
-    const id   = parseInt(obj.getAttribute('id')) || result.nextObjId;
+    const id   = parseInt(obj.getAttribute('id'), 10) || result.nextObjId;
     const type = obj.getAttribute('type') || '';
     const x    = parseFloat(obj.getAttribute('x')) || 0;
     const y    = parseFloat(obj.getAttribute('y')) || 0;
@@ -729,18 +1611,27 @@ function parseTMX(xmlText) {
   return result;
 }
 
-function applyParsed(parsed, name) {
+function applyParsed(parsed, name, resetDirty = true) {
   LAYERS.forEach(l => {
-    mapData[l] = parsed.layers[l] ? Array.from(parsed.layers[l]) : new Array(MAP_W * MAP_H).fill(0);
+    const src = parsed.layers[l];
+    const arr = new Array(MAP_W * MAP_H).fill(0);
+    if (src) {
+      for (let i = 0; i < Math.min(src.length, arr.length); i++) arr[i] = src[i];
+    }
+    mapData[l] = arr;
   });
-  objects   = parsed.objects;
+  objects = parsed.objects;
   nextObjId = parsed.nextObjId;
+  selectedObj = null;
   document.getElementById('levelName').value = name;
+  if (resetDirty) setDirty(false);
+  resetHistory();
   renderMap();
   renderObjectList();
+  renderValidation();
+  saveAutosave();
 }
 
-// ─── TMX export ──────────────────────────────────────────────────────────────
 function buildTMX() {
   const maxId = objects.reduce((m, o) => Math.max(m, o.id), 0);
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
@@ -778,8 +1669,10 @@ function buildTMX() {
   return xml;
 }
 
-// ─── Button handlers ─────────────────────────────────────────────────────────
-document.getElementById('newBtn').addEventListener('click', newMap);
+// ─── Header buttons & file loading ────────────────────────────────────────────
+document.getElementById('newBtn').addEventListener('click', () => newMap(false));
+undoBtn.addEventListener('click', undo);
+redoBtn.addEventListener('click', redo);
 
 document.getElementById('exportBtn').addEventListener('click', () => {
   const name = document.getElementById('levelName').value.trim() || 'new_level';
@@ -788,12 +1681,13 @@ document.getElementById('exportBtn').addEventListener('click', () => {
   a.href = URL.createObjectURL(blob);
   a.download = name + '.tmx';
   a.click();
+  setDirty(false);
   setStatus(`Viety: ${name}.tmx`);
 });
 
-document.getElementById('loadServerBtn').addEventListener('click', async () => {
-  const val = document.getElementById('levelSelect').value;
+async function loadFromServer(val) {
   if (!val) { setStatus('Valitse kenttä ensin'); return; }
+  if (!confirmDiscardIfDirty()) return;
   setStatus(`Ladataan ${val}…`);
   try {
     const resp = await fetch(val);
@@ -804,93 +1698,150 @@ document.getElementById('loadServerBtn').addEventListener('click', async () => {
   } catch (e) {
     setStatus(`Virhe: ${e.message}`);
   }
+}
+
+document.getElementById('loadServerBtn').addEventListener('click', () => {
+  loadFromServer(document.getElementById('levelSelect').value);
 });
+
+function loadTmxFile(file) {
+  if (!file) return;
+  if (!confirmDiscardIfDirty()) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      applyParsed(parseTMX(ev.target.result), file.name.replace(/\.tmx$/i, ''));
+      setStatus(`Tiedosto ${file.name} ladattu`);
+    } catch (err) {
+      setStatus(`Virhe: ${err.message}`);
+    }
+  };
+  reader.readAsText(file);
+}
 
 document.getElementById('openFileBtn').addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    applyParsed(parseTMX(ev.target.result), file.name.replace('.tmx', ''));
-    setStatus(`Tiedosto ${file.name} ladattu`);
-  };
-  reader.readAsText(file);
+  loadTmxFile(e.target.files[0]);
   fileInput.value = '';
 });
 
-document.getElementById('testBtn').addEventListener('click', () => {
-  // Tallenna nykyinen kenttä localStorage:iin
+// Drag & drop .tmx anywhere on window
+window.addEventListener('dragover', e => {
+  e.preventDefault();
+  dropOverlay.classList.add('visible');
+});
+window.addEventListener('dragleave', e => {
+  if (e.relatedTarget === null) dropOverlay.classList.remove('visible');
+});
+window.addEventListener('drop', e => {
+  e.preventDefault();
+  dropOverlay.classList.remove('visible');
+  const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (file) loadTmxFile(file);
+});
+
+function runTestLevel() {
+  const hasStart = objects.some(o => o.type === 'start');
+  if (!hasStart) {
+    setStatus('Virhe: Lisää ensin aloituspiste (Start) ennen testausta!');
+    setLayer('Objects');
+    return;
+  }
   const tmxData = buildTMX();
   localStorage.setItem('editor_test_level', tmxData);
-  
-  // Avaa testisivu uuteen välilehteen
-  const testWindow = window.open('test.html', '_blank');
-  
+  const testWindow = window.open('test.html', 'christmas_test');
   if (testWindow) {
-    setStatus('Testikenttä avattu uuteen välilehteen');
+    testWindow.focus();
+    setStatus('Testikenttä avattu');
   } else {
     setStatus('Virhe: Popup-esto esti testin avaamisen');
   }
-});
+}
 
-// Keyboard shortcuts
+document.getElementById('testBtn').addEventListener('click', runTestLevel);
+
+// ─── Keyboard shortcuts ───────────────────────────────────────────────────────
 document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') return;
-  if (e.key === 'p' || e.key === 'b') setTool('paint');
-  if (e.key === 'e')                  setTool('erase');
-  if (e.key === 'f')                  setTool('fill');
-  if (e.key === 'o')                  setTool('object');
-  if (e.key === '1') setLayer('Sky');
-  if (e.key === '2') setLayer('Background');
-  if (e.key === '3') setLayer('Ground');
-  if (e.key === 'Delete' && selectedObj) {
+  const inInput = e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT';
+
+  if (e.ctrlKey && e.key.toLowerCase() === 's') {
+    e.preventDefault();
+    document.getElementById('exportBtn').click();
+    return;
+  }
+  if (e.ctrlKey && e.key === 'Enter') {
+    e.preventDefault();
+    runTestLevel();
+    return;
+  }
+  if (inInput) return;
+
+  if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    undo();
+    return;
+  }
+  if ((e.ctrlKey && e.key.toLowerCase() === 'y') || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'z')) {
+    e.preventDefault();
+    redo();
+    return;
+  }
+
+  const k = e.key.toLowerCase();
+  if (k === 'p' || k === 'b') setTool('paint');
+  else if (k === 'e')         setTool('erase');
+  else if (k === 'f')         setTool('fill');
+  else if (k === 'i')         setTool('eyedropper');
+  else if (k === 'o')         setTool('object');
+  else if (k === '1')         setLayer('Sky');
+  else if (k === '2')         setLayer('Background');
+  else if (k === '3')         setLayer('Ground');
+  else if (k === '4')         setLayer('Objects');
+  else if (k === 'g') {
+    showGrid = !showGrid;
+    document.getElementById('showGridChk').checked = showGrid;
+    renderMap();
+  }
+  else if (k === '+' || k === '=') changeZoom(1);
+  else if (k === '-')              changeZoom(-1);
+  else if (e.key === 'Escape' && selectedObj) {
+    selectedObj = null;
+    renderMap();
+    renderObjectList();
+  }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedObj) {
     e.preventDefault();
     const idx = objects.indexOf(selectedObj);
     if (idx >= 0) {
       objects.splice(idx, 1);
       selectedObj = null;
+      pushHistory();
       renderMap();
       renderObjectList();
+      renderValidation();
       setStatus('Objekti poistettu');
     }
   }
-  if (e.ctrlKey && e.key === 's') {
-    e.preventDefault();
-    document.getElementById('exportBtn').click();
-  }
 });
 
-function setTool(tool) {
-  currentTool = tool;
-  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
-  objSection.classList.toggle('visible', tool === 'object');
-  if (tool !== 'object') { selectedObj = null; renderMap(); }
-}
-
-document.getElementById('enemyRadius').addEventListener('input', () => {
-  if (selectedObj && selectedObj.type === 'enemy') {
-    selectedObj.radius = parseInt(document.getElementById('enemyRadius').value) || 0;
-    renderMap();
-    renderObjectList();
-  }
+document.getElementById('levelName').addEventListener('input', () => {
+  setDirty(true);
+  saveAutosave();
 });
-function setLayer(layer) {
-  currentLayer = layer;
-  document.querySelectorAll('[data-layer]').forEach(b => b.classList.toggle('active', b.dataset.layer === layer));
-  renderMap();
-}
 
-function setStatus(msg) { statusEl.textContent = msg; }
+function setStatus(msg) { statusMsgEl.textContent = msg; }
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
 async function init() {
-  newMap();
-  setStatus('Ladataan tileset…');
-  await loadTileset();
-  renderMap();
+  setStatus('Ladataan tileset-määritykset…');
+  await loadTilesetConfig();
+  if (!tryLoadAutosave()) {
+    newMap(true);
+  }
+  setStatus('Ladataan grafiikat…');
+  await loadAssets();
+  updateLayerUI();
 
-  // Populate level dropdown from levels.json
   try {
     const resp = await fetch('levels.json');
     if (resp.ok) {
@@ -905,7 +1856,7 @@ async function init() {
     }
   } catch (_) {}
 
-  setStatus('Valmis — Oikohiiri: maalaa | Vasen: pyyhi | P=paint E=erase F=fill O=objekti 1/2/3=taso Ctrl+S=vie');
+  setStatus('Valmis — Vasen: maalaa/sijoita | Oikea: pyyhi/poista | Alt+klikkaus: pipetti | Ctrl+Z: kumoa');
 }
 
 init();

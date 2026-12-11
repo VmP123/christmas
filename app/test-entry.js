@@ -48,6 +48,12 @@ class TestGame {
 			this.closeTest();
 			return;
 		}
+		if (key.keyCode === 82) { // R
+			this.restartLevel();
+			return;
+		}
+		if (!this.player || this.state !== STATE.GAMEON)
+			return;
 		if (key.keyCode === 37)
 			this.player.move(-1);
 		else if (key.keyCode === 39)
@@ -57,6 +63,8 @@ class TestGame {
 	}
 
 	onKeyUp(key) {
+		if (!this.player)
+			return;
 		if (key.keyCode === 37 && this.player.direction === -1)
 			this.player.move(0);
 		else if (key.keyCode === 39 && this.player.direction === 1)
@@ -85,6 +93,7 @@ class TestGame {
 			document.addEventListener('keydown', this.onKeyDown.bind(this));
 			document.addEventListener('keyup', this.onKeyUp.bind(this));
 			document.getElementById('closeBtn').addEventListener('click', () => this.closeTest());
+			document.getElementById('restartBtn').addEventListener('click', () => this.restartLevel());
 
 			this.app.ticker.add(delta => {
 				this.gameLoop(delta);
@@ -94,6 +103,13 @@ class TestGame {
 		}).catch(err => {
 			this.showError('Virhe latauksen aikana: ' + err.message);
 		});
+	}
+
+	restartLevel() {
+		this.app.stage.removeChildren();
+		document.getElementById('status').style.color = '#888';
+		document.getElementById('status').textContent = 'Ladataan uudelleen...';
+		this.loadLevel();
 	}
 
 	loadLevel() {

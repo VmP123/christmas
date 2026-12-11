@@ -31,6 +31,20 @@
       color: #e94560;
       margin: 0;
     }
+    #restartBtn {
+      background: #0f3460;
+      color: #eee;
+      border: 1px solid #3c5480;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-family: monospace;
+      font-size: 12px;
+      border-radius: 3px;
+    }
+    #restartBtn:hover {
+      background: #1d4e89;
+      border-color: #e94560;
+    }
     #closeBtn {
       background: #e94560;
       color: #fff;
@@ -72,6 +86,7 @@
 <body>
   <div id="header">
     <h1>Kentän testaus</h1>
+    <button id="restartBtn">↻ Aloita alusta (R)</button>
     <button id="closeBtn">← Palaa editoriin</button>
   </div>
   
@@ -80,7 +95,7 @@
   <div id="status">Ladataan...</div>
   
   <div id="info">
-    ← → Liiku • ↑ Hyppää • ESC Sulje
+    ← → Liiku • ↑ Hyppää • R Aloita alusta • ESC Sulje
   </div>
 
   <script src="test-bundle.js"></script>
